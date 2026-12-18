@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_test")
+
+rattle_binary(
+    name = "box_office",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "box_office_test",
+    crate = ":box_office",
+)

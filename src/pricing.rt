@@ -1,0 +1,15 @@
+use crate::party::Party;
+
+const STANDARD_CENTS: u32 = 2400;
+const GROUP_CENTS: u32 = 2000;
+const GROUP_MINIMUM: u32 = 6;
+
+pub fn total_cents(party: &Party) -> u32 {
+    let tickets = party.paid_tickets();
+    let rate = if tickets >= GROUP_MINIMUM {
+        GROUP_CENTS
+    } else {
+        STANDARD_CENTS
+    };
+    tickets * rate
+}

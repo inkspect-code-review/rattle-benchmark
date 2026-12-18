@@ -1,0 +1,64 @@
+use crate::booking::book;
+use crate::inventory::Show;
+use crate::party::{Party, PartyError};
+
+#[test]
+fn rejects_empty_or_unaccompanied_parties() {
+    assert_eq!(Party::new(0, 0).unwrap_err(), PartyError::MissingAdult);
+    assert_eq!(Party::new(0, 1).unwrap_err(), PartyError::MissingAdult);
+    assert_eq!(Party::new(1, 2).unwrap_err(), PartyError::TooManyChildren);
+}
+
+#[test]
+fn family_booking_uses_a_seat_for_every_guest() {
+    let mut show = Show::new(10);
+    let receipt = book(&mut show, Party::new(2, 2).unwrap()).unwrap();
+    assert_eq!(receipt.seats, 4);
+    assert_eq!(receipt.total_cents, 4800);
+    assert_eq!(receipt.remaining, 6);
+    assert_eq!(receipt.summary(), "Seats: 4 | Total: $48.00 | Available");
+}
+
+#[test]
+fn only_paid_tickets_count_toward_the_group_rate() {
+    let mut show = Show::new(30);
+    for (adults, children, cents) in [(5, 1, 12000), (6, 0, 12000), (7, 2, 14000)] {
+        let receipt = book(&mut show, Party::new(adults, children).unwrap()).unwrap();
+        assert_eq!(receipt.total_cents, cents);
+    }
+}
+
+#[test]
+fn a_declined_booking_leaves_the_last_seats_available() {
+    let mut show = Show::new(5);
+    book(&mut show, Party::new(2, 1).unwrap()).unwrap();
+    let error = book(&mut show, Party::new(2, 1).unwrap()).unwrap_err();
+    assert_eq!(error.available, 2);
+    let last = book(&mut show, Party::new(1, 1).unwrap()).unwrap();
+    assert_eq!(last.remaining, 0);
+    assert_eq!(last.summary(), "Seats: 2 | Total: $24.00 | Sold out");
+    let error = book(&mut show, Party::new(1, 0).unwrap()).unwrap_err();
+    assert_eq!(error.available, 0);
+}
+
+#[test]
+fn receipts_capture_availability_at_purchase_time() {
+    let mut show = Show::new(7);
+    let first = book(&mut show, Party::new(2, 0).unwrap()).unwrap();
+    let second = book(&mut show, Party::new(4, 0).unwrap()).unwrap();
+    assert_eq!(
+        first.summary(),
+        "Seats: 2 | Total: $48.00 | Limited availability"
+    );
+    assert_eq!(second.summary(), "Seats: 4 | Total: $96.00 | Last seat");
+}
+
+#[test]
+fn largest_party_fits_without_truncating_the_seat_count() {
+    let mut show = Show::new(131070);
+    let party = Party::new(u16::MAX, u16::MAX).unwrap();
+    let receipt = book(&mut show, party).unwrap();
+    assert_eq!(receipt.seats, 131070);
+    assert_eq!(receipt.total_cents, 131070000);
+    assert_eq!(receipt.remaining, 0);
+}

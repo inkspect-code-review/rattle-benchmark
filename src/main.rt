@@ -1,0 +1,25 @@
+#![dialect(Rust)]
+
+mod booking;
+mod inventory;
+mod party;
+mod pricing;
+mod receipt;
+
+#[cfg(test)]
+mod tests;
+
+use booking::book;
+use inventory::Show;
+use party::Party;
+
+fn main() {
+    let mut show = Show::new(12);
+    for (adults, children) in [(2, 1), (6, 1), (2, 1), (1, 1)] {
+        let party = Party::new(adults, children).unwrap();
+        match book(&mut show, party) {
+            Ok(receipt) => println!("{}", receipt.summary()),
+            Err(error) => println!("Booking declined: {error:?}"),
+        }
+    }
+}

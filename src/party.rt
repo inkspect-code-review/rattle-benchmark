@@ -1,0 +1,31 @@
+#[derive(Debug, PartialEq)]
+pub enum PartyError {
+    MissingAdult,
+    TooManyChildren,
+}
+
+#[derive(Debug)]
+pub struct Party {
+    adults: u16,
+    children: u16,
+}
+
+impl Party {
+    pub fn new(adults: u16, children: u16) -> Result<Self, PartyError> {
+        if adults == 0 {
+            return Err(PartyError::MissingAdult);
+        }
+        if children > adults {
+            return Err(PartyError::TooManyChildren);
+        }
+        Ok(Self { adults, children })
+    }
+
+    pub fn paid_tickets(&self) -> u32 {
+        self.adults as u32
+    }
+
+    pub fn seats(&self) -> u32 {
+        self.paid_tickets() + self.children as u32
+    }
+}

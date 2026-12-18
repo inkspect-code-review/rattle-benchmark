@@ -1,0 +1,24 @@
+#[derive(Debug)]
+pub struct Receipt {
+    pub seats: u32,
+    pub total_cents: u32,
+    pub remaining: u32,
+}
+
+impl Receipt {
+    pub fn summary(&self) -> String {
+        let availability = match self.remaining {
+            0 => "Sold out",
+            1 => "Last seat",
+            2..=5 => "Limited availability",
+            _ => "Available",
+        };
+        format!(
+            "Seats: {} | Total: ${}.{:02} | {}",
+            self.seats,
+            self.total_cents / 100,
+            self.total_cents % 100,
+            availability
+        )
+    }
+}

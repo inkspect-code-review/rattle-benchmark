@@ -1,0 +1,13 @@
+use crate::inventory::{NotEnoughSeats, Show};
+use crate::party::Party;
+use crate::pricing;
+use crate::receipt::Receipt;
+
+pub fn book(show: &mut Show, party: Party) -> Result<Receipt, NotEnoughSeats> {
+    let remaining = show.reserve(&party)?;
+    Ok(Receipt {
+        seats: party.seats(),
+        total_cents: pricing::total_cents(&party),
+        remaining,
+    })
+}

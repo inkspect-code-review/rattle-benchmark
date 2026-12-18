@@ -1,0 +1,29 @@
+use crate::party::Party;
+
+pub struct Show {
+    remaining: u32,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct NotEnoughSeats {
+    pub available: u32,
+}
+
+impl Show {
+    pub fn new(capacity: u32) -> Self {
+        Self {
+            remaining: capacity,
+        }
+    }
+
+    pub fn reserve(&mut self, party: &Party) -> Result<u32, NotEnoughSeats> {
+        let seats = party.seats();
+        if seats > self.remaining {
+            return Err(NotEnoughSeats {
+                available: self.remaining,
+            });
+        }
+        self.remaining -= seats;
+        Ok(self.remaining)
+    }
+}
