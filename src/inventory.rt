@@ -17,7 +17,7 @@ impl Show {
     }
 
     pub fn reserve(&mut self, party: &Party) -> Result<u32, NotEnoughSeats> {
-        let seats = party.seats();
+        let seats = party.paid_tickets();
         if seats > self.remaining {
             return Err(NotEnoughSeats {
                 available: self.remaining,

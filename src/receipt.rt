@@ -10,7 +10,7 @@ impl Receipt {
         let availability = match self.remaining {
             0 => "Sold out",
             1 => "Last seat",
-            2..=5 => "Limited availability",
+            2..5 => "Limited availability",
             _ => "Available",
         };
         format!(
